@@ -1,0 +1,58 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DepotLink", "src\DepotLink\DepotLink.csproj", "{B7FDDE18-E8C0-4D38-8E4F-29379CCBD598}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DepotLink.Foundation.Tests", "tests\DepotLink.Foundation.Tests\DepotLink.Foundation.Tests.csproj", "{9AE8139E-3F56-48FC-9A43-9F8F204C5060}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DepotLink.Testing", "tests\DepotLink.Testing\DepotLink.Testing.csproj", "{16C8E1C2-DFF9-460C-B452-D8407634A6DD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DepotLink.Core.Tests", "tests\DepotLink.Core.Tests\DepotLink.Core.Tests.csproj", "{2FE64F32-F23A-4B3F-9AF6-49379948481D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DepotLink.UI.Tests", "tests\DepotLink.UI.Tests\DepotLink.UI.Tests.csproj", "{D6FB3907-FAED-4758-A53A-B08465ACCC48}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DepotLink.Runtime.Tests", "tests\DepotLink.Runtime.Tests\DepotLink.Runtime.Tests.csproj", "{85C272FD-EFAF-490D-8E29-E71D040D0521}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B7FDDE18-E8C0-4D38-8E4F-29379CCBD598}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7FDDE18-E8C0-4D38-8E4F-29379CCBD598}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7FDDE18-E8C0-4D38-8E4F-29379CCBD598}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7FDDE18-E8C0-4D38-8E4F-29379CCBD598}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9AE8139E-3F56-48FC-9A43-9F8F204C5060}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9AE8139E-3F56-48FC-9A43-9F8F204C5060}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9AE8139E-3F56-48FC-9A43-9F8F204C5060}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9AE8139E-3F56-48FC-9A43-9F8F204C5060}.Release|Any CPU.Build.0 = Release|Any CPU
+		{16C8E1C2-DFF9-460C-B452-D8407634A6DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{16C8E1C2-DFF9-460C-B452-D8407634A6DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{16C8E1C2-DFF9-460C-B452-D8407634A6DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{16C8E1C2-DFF9-460C-B452-D8407634A6DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2FE64F32-F23A-4B3F-9AF6-49379948481D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2FE64F32-F23A-4B3F-9AF6-49379948481D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2FE64F32-F23A-4B3F-9AF6-49379948481D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2FE64F32-F23A-4B3F-9AF6-49379948481D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D6FB3907-FAED-4758-A53A-B08465ACCC48}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D6FB3907-FAED-4758-A53A-B08465ACCC48}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D6FB3907-FAED-4758-A53A-B08465ACCC48}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D6FB3907-FAED-4758-A53A-B08465ACCC48}.Release|Any CPU.Build.0 = Release|Any CPU
+		{85C272FD-EFAF-490D-8E29-E71D040D0521}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{85C272FD-EFAF-490D-8E29-E71D040D0521}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{85C272FD-EFAF-490D-8E29-E71D040D0521}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{85C272FD-EFAF-490D-8E29-E71D040D0521}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{2FE64F32-F23A-4B3F-9AF6-49379948481D} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{D6FB3907-FAED-4758-A53A-B08465ACCC48} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{85C272FD-EFAF-490D-8E29-E71D040D0521} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+	EndGlobalSection
+EndGlobal

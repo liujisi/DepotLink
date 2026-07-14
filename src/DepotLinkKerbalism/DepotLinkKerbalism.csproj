@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>DepotLinkKerbalism</RootNamespace>
+    <AssemblyName>DepotLinkKerbalism</AssemblyName>
+    <PlatformTarget>x64</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DepotLinkArtifactsDir Condition="'$(DepotLinkArtifactsDir)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\</DepotLinkArtifactsDir>
+    <OutputPath>$(DepotLinkArtifactsDir)Kerbalism\$(Configuration)\</OutputPath>
+    <KerbalismDll Condition="'$(KerbalismDll)' == '' and '$(DEPOTLINK_KERBALISM_DLL)' != ''">$(DEPOTLINK_KERBALISM_DLL)</KerbalismDll>
+    <KerbalismDll Condition="'$(KerbalismDll)' == '' and '$(KspRoot)' != ''">$(KspRoot)\GameData\Kerbalism\Kerbalism.dll</KerbalismDll>
+    <HarmonyDll Condition="'$(HarmonyDll)' == '' and '$(DEPOTLINK_HARMONY_DLL)' != ''">$(DEPOTLINK_HARMONY_DLL)</HarmonyDll>
+    <HarmonyDll Condition="'$(HarmonyDll)' == '' and '$(KspRoot)' != ''">$(KspRoot)\GameData\000_Harmony\0Harmony.dll</HarmonyDll>
+    <DepotLinkDll Condition="'$(DepotLinkDll)' == '' and '$(DEPOTLINK_CORE_DLL)' != ''">$(DEPOTLINK_CORE_DLL)</DepotLinkDll>
+    <DepotLinkDll Condition="'$(DepotLinkDll)' == ''">$(DepotLinkArtifactsDir)$(Configuration)\DepotLink.dll</DepotLinkDll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(KspManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(KspManagedDir)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(KspManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(KspManagedDir)\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Kerbalism">
+      <HintPath>$(KerbalismDll)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyDll)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="DepotLink">
+      <HintPath>$(DepotLinkDll)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ValidateProductionReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(KspManagedDir)' == ''" Text="KspManagedDir is required. Pass /p:KspManagedDir=..., set DEPOTLINK_KSP_MANAGED_DIR, or pass KspRoot/DEPOTLINK_KSP_ROOT." />
+    <Error Condition="!Exists('$(KspManagedDir)\Assembly-CSharp.dll')" Text="Assembly-CSharp.dll was not found under $(KspManagedDir)." />
+    <Error Condition="!Exists('$(KspManagedDir)\UnityEngine.dll')" Text="UnityEngine.dll was not found under $(KspManagedDir)." />
+    <Error Condition="!Exists('$(KspManagedDir)\UnityEngine.CoreModule.dll')" Text="UnityEngine.CoreModule.dll was not found under $(KspManagedDir)." />
+    <Error Condition="'$(KerbalismDll)' == '' or !Exists('$(KerbalismDll)')" Text="Kerbalism.dll was not found at $(KerbalismDll). Pass /p:KerbalismDll=... or set DEPOTLINK_KERBALISM_DLL." />
+    <Error Condition="'$(HarmonyDll)' == '' or !Exists('$(HarmonyDll)')" Text="0Harmony.dll was not found at $(HarmonyDll). Pass /p:HarmonyDll=... or set DEPOTLINK_HARMONY_DLL." />
+    <Error Condition="'$(DepotLinkDll)' == '' or !Exists('$(DepotLinkDll)')" Text="DepotLink.dll was not found at $(DepotLinkDll). Pass /p:DepotLinkDll=... or set DEPOTLINK_CORE_DLL, or build the core project first." />
+  </Target>
+</Project>

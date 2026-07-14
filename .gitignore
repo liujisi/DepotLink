@@ -1,0 +1,12 @@
+.vs/
+artifacts/
+bin/
+obj/
+*.user
+*.suo
+*.pdb
+*.mdb
+GameData/DepotLink/Plugins/*.dll
+GameData/DepotLink/Plugins/*.pdb
+GameData/DepotLinkKerbalism/Plugins/*.dll
+GameData/DepotLinkKerbalism/Plugins/*.pdb

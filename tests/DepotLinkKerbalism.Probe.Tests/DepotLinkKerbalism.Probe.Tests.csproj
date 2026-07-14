@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DepotLinkKerbalism.Tests</RootNamespace>
+    <AssemblyName>DepotLinkKerbalism.Tests</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\KerbalismTests\$(Configuration)\</OutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\DepotLinkKerbalism\ProbeMath.cs" Link="ProbeMath.cs" />
+    <Compile Include="..\..\src\DepotLinkKerbalism\ProductionSettlementSelection.cs" Link="ProductionSettlementSelection.cs" />
+    <Compile Include="..\..\src\DepotLinkKerbalism\ProductionTelemetrySampling.cs" Link="ProductionTelemetrySampling.cs" />
+  </ItemGroup>
+</Project>

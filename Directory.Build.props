@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <KspRoot Condition="'$(KspRoot)' == ''">$(DEPOTLINK_KSP_ROOT)</KspRoot>
+    <KspManagedDir Condition="'$(KspManagedDir)' == '' and '$(DEPOTLINK_KSP_MANAGED_DIR)' != ''">$(DEPOTLINK_KSP_MANAGED_DIR)</KspManagedDir>
+    <KspManagedDir Condition="'$(KspManagedDir)' == '' and '$(KspRoot)' != ''">$(KspRoot)\KSP_x64_Data\Managed</KspManagedDir>
+    <DepotLinkArtifactsDir>$(MSBuildThisFileDirectory)artifacts\</DepotLinkArtifactsDir>
+    <LangVersion>7.3</LangVersion>
+    <Deterministic>true</Deterministic>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+
+  <Target Name="ValidateKspReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(KspManagedDir)' == ''" Text="KspManagedDir is required. Pass /p:KspManagedDir=..., set DEPOTLINK_KSP_MANAGED_DIR, or pass KspRoot/DEPOTLINK_KSP_ROOT." />
+    <Error Condition="!Exists('$(KspManagedDir)\Assembly-CSharp.dll')" Text="Assembly-CSharp.dll was not found under $(KspManagedDir)." />
+    <Error Condition="!Exists('$(KspManagedDir)\UnityEngine.dll')" Text="UnityEngine.dll was not found under $(KspManagedDir)." />
+    <Error Condition="!Exists('$(KspManagedDir)\UnityEngine.CoreModule.dll')" Text="UnityEngine.CoreModule.dll was not found under $(KspManagedDir)." />
+    <Error Condition="!Exists('$(KspManagedDir)\UnityEngine.IMGUIModule.dll')" Text="UnityEngine.IMGUIModule.dll was not found under $(KspManagedDir)." />
+  </Target>
+</Project>
