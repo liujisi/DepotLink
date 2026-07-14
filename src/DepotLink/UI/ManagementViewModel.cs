@@ -389,7 +389,7 @@ namespace DepotLink.UI
                 {
                     TerminalResourceSnapshot resource = terminal.Resources[resourceIndex];
                     if (!resource.Role.HasValue || !resource.Eligible) continue;
-                    if (!IsPendingMarketState(resource.ExchangeStateCode)) continue;
+                    if (!ExchangeStateCodes.IsPendingMarketState(resource.ExchangeStateCode)) continue;
                     double outstanding = resource.Role == ResourceRole.Export
                         ? resource.OfferedUnits
                         : resource.RequestedUnits;
@@ -401,9 +401,9 @@ namespace DepotLink.UI
                         entries = new List<MarketInterestEntry>();
                         result.Add(key, entries);
                     }
-                    string stateCode = IsSpecificWaitState(resource.ExchangeStateCode)
+                    string stateCode = ExchangeStateCodes.IsSpecificWait(resource.ExchangeStateCode)
                         ? resource.ExchangeStateCode
-                        : resource.Role == ResourceRole.Export ? "offering" : "requesting";
+                        : resource.Role == ResourceRole.Export ? ExchangeStateCodes.Offering : ExchangeStateCodes.Requesting;
                     string stateText = exchangeResolver == null ? stateCode : exchangeResolver.ExchangeState(stateCode);
                     entries.Add(new MarketInterestEntry(
                         terminal.Handle,
@@ -446,23 +446,6 @@ namespace DepotLink.UI
         private static bool IsFinite(double value)
         {
             return !double.IsNaN(value) && !double.IsInfinity(value);
-        }
-
-        private static bool IsSpecificWaitState(string code)
-        {
-            return string.Equals(code, "insufficient-electric-charge", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(code, "checkpoint-capture-failed", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(code, "exporter-resource-removal-failed", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(code, "exporter-electric-charge-removal-failed", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(code, "importer-resource-addition-failed", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(code, "importer-electric-charge-removal-failed", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static bool IsPendingMarketState(string code)
-        {
-            return string.Equals(code, "unfulfilled-offer", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(code, "unfulfilled-request", StringComparison.OrdinalIgnoreCase)
-                || IsSpecificWaitState(code);
         }
 
         private static bool IsFiniteNonNegative(double value)

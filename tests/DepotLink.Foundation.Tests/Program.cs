@@ -19,6 +19,7 @@ namespace DepotLink.Foundation.Tests
         {
             Run("snapshot contracts copy canonical state", SnapshotContractsCopyCanonicalState);
             Run("snapshot contracts reject malformed state", SnapshotContractsRejectMalformedState);
+            Run("exchange state vocabulary is canonical", ExchangeStateVocabularyIsCanonical);
             Run("exchange snapshots validate and copy", ExchangeSnapshotsValidateAndCopy);
             Run("terminal exchange resource validates role state", TerminalExchangeResourceValidatesRoleState);
             Run("service commands flush before mutation", ServiceCommandsFlushBeforeMutation);
@@ -102,6 +103,38 @@ namespace DepotLink.Foundation.Tests
                 new RuntimeStatusSnapshot(0.0, 0.0, ResourceCacheAdapterState.NotPresent, "not-present", true),
                 new List<SoiExchangeSnapshot> { null },
                 new List<TerminalSnapshot>()));
+        }
+
+        private static void ExchangeStateVocabularyIsCanonical()
+        {
+            string[] states =
+            {
+                ExchangeStateCodes.Inactive,
+                ExchangeStateCodes.Fulfilled,
+                ExchangeStateCodes.Offering,
+                ExchangeStateCodes.Requesting,
+                ExchangeStateCodes.UnfulfilledOffer,
+                ExchangeStateCodes.UnfulfilledRequest,
+                ExchangeStateCodes.InsufficientElectricCharge,
+                ExchangeStateCodes.CheckpointCaptureFailed,
+                ExchangeStateCodes.ExporterResourceRemovalFailed,
+                ExchangeStateCodes.ExporterElectricChargeRemovalFailed,
+                ExchangeStateCodes.ImporterResourceAdditionFailed,
+                ExchangeStateCodes.ImporterElectricChargeRemovalFailed,
+                ExchangeStateCodes.Blocked,
+                ExchangeStateCodes.IneligibleResource
+            };
+            foreach (string state in states)
+            {
+                True(ExchangeStateCodes.IsDefined(state));
+                Equal(state, new TerminalResourceSnapshot("Ore", 1.0, 2.0, 1.0, 2.0, true, "ok",
+                    ResourceRole.Export, 0.0, 0.0, 1.0, 0.0, 0.0, state).ExchangeStateCode);
+                Throws<ArgumentException>(() => new TerminalResourceSnapshot("Ore", 1.0, 2.0, 1.0, 2.0, true, "ok",
+                    ResourceRole.Export, 0.0, 0.0, 1.0, 0.0, 0.0, state.ToUpperInvariant()));
+            }
+            False(ExchangeStateCodes.IsDefined("future-state"));
+            Throws<ArgumentException>(() => new TerminalResourceSnapshot("Ore", 1.0, 2.0, 1.0, 2.0, true, "ok",
+                ResourceRole.Export, 0.0, 0.0, 1.0, 0.0, 0.0, "future-state"));
         }
 
         private static void ExchangeSnapshotsValidateAndCopy()

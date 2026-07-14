@@ -470,20 +470,20 @@ namespace DepotLink.Runtime
                     matched = Math.Min(matched, Math.Max(offered, requested));
                     string failureReason = result == null ? null : result.Exchanges
                         .Where(item => item != null && (item.FailureKind != ExchangeCommitFailureKind.None
-                            || string.Equals(item.Reason, "insufficient-electric-charge", StringComparison.Ordinal))
+                            || string.Equals(item.Reason, ExchangeStateCodes.InsufficientElectricCharge, StringComparison.Ordinal))
                             && string.Equals(item.Plan.ResourceName, resource.Name, StringComparison.Ordinal)
                             && (item.Plan.ExporterHandle.Equals(terminal.Input.Handle) || item.Plan.ImporterHandle.Equals(terminal.Input.Handle)))
                         .Select(item => item.Reason)
                         .FirstOrDefault(IsSupportedMutationFailureReason);
                     string stateCode;
-                    if (!eligibility.Eligible) stateCode = "blocked";
-                    else if (!resource.Eligible) stateCode = "ineligible-resource";
-                    else if (intent == null) stateCode = "inactive";
-                    else if (intent.RequestedUnits <= ExchangeStateEpsilon) stateCode = "fulfilled";
+                    if (!eligibility.Eligible) stateCode = ExchangeStateCodes.Blocked;
+                    else if (!resource.Eligible) stateCode = ExchangeStateCodes.IneligibleResource;
+                    else if (intent == null) stateCode = ExchangeStateCodes.Inactive;
+                    else if (intent.RequestedUnits <= ExchangeStateEpsilon) stateCode = ExchangeStateCodes.Fulfilled;
                     else if (!string.IsNullOrWhiteSpace(failureReason)) stateCode = failureReason;
-                    else if (matched <= ExchangeStateEpsilon && insufficientElectricCharge) stateCode = "insufficient-electric-charge";
-                    else if (matched <= ExchangeStateEpsilon) stateCode = intent.Role == ResourceRole.Export ? "unfulfilled-offer" : "unfulfilled-request";
-                    else stateCode = intent.Role == ResourceRole.Export ? "offering" : "requesting";
+                    else if (matched <= ExchangeStateEpsilon && insufficientElectricCharge) stateCode = ExchangeStateCodes.InsufficientElectricCharge;
+                    else if (matched <= ExchangeStateEpsilon) stateCode = intent.Role == ResourceRole.Export ? ExchangeStateCodes.UnfulfilledOffer : ExchangeStateCodes.UnfulfilledRequest;
+                    else stateCode = intent.Role == ResourceRole.Export ? ExchangeStateCodes.Offering : ExchangeStateCodes.Requesting;
                     return new TerminalResourceSnapshot(resource.Name, resource.AccessibleAmount, resource.AccessibleCapacity, resource.TotalAmount, resource.TotalCapacity, resource.DensityTonsPerUnit, resource.Eligible, resource.StatusCode, role, target, margin, offered, requested, matched, stateCode);
                 })
                 .ToList().AsReadOnly();
@@ -514,23 +514,14 @@ namespace DepotLink.Runtime
 
         private static bool IsSupportedMutationFailureReason(string reason)
         {
-            switch (reason)
-            {
-                case "checkpoint-capture-failed":
-                case "exporter-resource-removal-failed":
-                case "exporter-electric-charge-removal-failed":
-                case "importer-resource-addition-failed":
-                case "importer-electric-charge-removal-failed":
-                case "insufficient-electric-charge":
-                    return true;
-                default:
-                    return false;
-            }
+            // Runtime reasons are contract strings; retain the previous exact-match behavior
+            // while sharing the presentation wait-state category with the UI.
+            return ExchangeStateCodes.IsDefined(reason) && ExchangeStateCodes.IsSpecificWait(reason);
         }
 
         private static bool IsDeferredStatusReason(string reason)
         {
-            return string.Equals(reason, "insufficient-electric-charge", StringComparison.Ordinal)
+            return string.Equals(reason, ExchangeStateCodes.InsufficientElectricCharge, StringComparison.Ordinal)
                 || string.Equals(reason, "ambiguous-electric-charge-authorization", StringComparison.Ordinal)
                 || string.Equals(reason, "ambiguous-vessel-collision", StringComparison.Ordinal)
                 || string.Equals(reason, "stale-deferred-endpoint", StringComparison.Ordinal)

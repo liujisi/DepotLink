@@ -38,6 +38,7 @@ namespace DepotLink.UI.Tests
             Run("global rows use fixed rect subdivision", GlobalRowsUseFixedGeometry);
             Run("SOI rows reserve only the warning slot", SoiRowsUseWarningGeometry);
             Run("resource rows reserve fixed action slots", ResourceRowsUseFixedGeometry);
+            Run("resource settings rows share fixed columns", ResourceSettingsRowsUseFixedGeometry);
             Run("resource filtering and observed job ETA presentation", ResourceFilteringAndJobState);
             Run("recent activity remains running until its bounded window expires", RecentActivityWindow);
             Run("balance signs sample slowly and hide zero change", BalanceSamplingAndZeroChange);
@@ -483,6 +484,34 @@ namespace DepotLink.UI.Tests
             True(withSettings.Status.x < withSettings.Export.x);
         }
 
+        private static void ResourceSettingsRowsUseFixedGeometry()
+        {
+            var targetRow = new UnityEngine.Rect(12f, 30f, 368f, 18f);
+            var marginRow = new UnityEngine.Rect(12f, 48f, 368f, 18f);
+            ResourceSettingsRowGeometry target = WindowInteraction.ComputeResourceSettingsRowGeometry(
+                targetRow, 18f, 64f, 44f, 3f);
+            ResourceSettingsRowGeometry margin = WindowInteraction.ComputeResourceSettingsRowGeometry(
+                marginRow, 18f, 64f, 44f, 3f);
+
+            Equal(target.Leading.x, margin.Leading.x);
+            Equal(target.Label.x, margin.Label.x);
+            Equal(target.Value.x, margin.Value.x);
+            Equal(target.Slider.x, margin.Slider.x);
+            Equal(target.Slider.width, margin.Slider.width);
+            Equal(targetRow.xMax, target.Slider.xMax);
+            True(target.Leading.xMax < target.Label.x);
+            True(target.Label.xMax < target.Value.x);
+            True(target.Value.xMax < target.Slider.x);
+
+            var scaledRow = new UnityEngine.Rect(18f, 60f, 552f, 27f);
+            ResourceSettingsRowGeometry scaled = WindowInteraction.ComputeResourceSettingsRowGeometry(
+                scaledRow, 27f, 96f, 66f, 4.5f);
+            Equal(scaledRow.xMax, scaled.Slider.xMax);
+            Equal(27f, scaled.Leading.width);
+            Equal(96f, scaled.Label.width);
+            Equal(66f, scaled.Value.width);
+        }
+
         private static void ResourceFilteringAndJobState()
         {
             var resources = new[]
@@ -783,6 +812,14 @@ namespace DepotLink.UI.Tests
             Equal("#LOC_DepotLink_UI_ExchangeFulfilled", UiCodeMapping.ExchangeStateTag("fulfilled"));
             Equal("#LOC_DepotLink_UI_ExchangeInsufficientElectricCharge", UiCodeMapping.ExchangeStateTag("insufficient-electric-charge"));
             Equal("#LOC_DepotLink_UI_ExchangeImporterElectricChargeChanged", UiCodeMapping.ExchangeStateTag("importer-electric-charge-removal-failed"));
+            Equal("#LOC_DepotLink_UI_ExchangeFulfilled", UiCodeMapping.ExchangeStateTag("FULFILLED"));
+            True(ExchangeStateCodes.IsFulfilled("FULFILLED"));
+            True(ExchangeStateCodes.IsBlocked("BLOCKED"));
+            True(ExchangeStateCodes.IsIneligibleResource("INELIGIBLE-RESOURCE"));
+            True(ExchangeStateCodes.IsElectricChargeLimited("INSUFFICIENT-ELECTRIC-CHARGE"));
+            True(ExchangeStateCodes.IsPendingMarketState("UNFULFILLED-OFFER"));
+            True(ExchangeStateCodes.IsSpecificWait("CHECKPOINT-CAPTURE-FAILED"));
+            False(ExchangeStateCodes.IsPendingMarketState("OFFERING"));
             Equal("#LOC_DepotLink_UI_SituationUnknown", UiCodeMapping.SituationTag("unknown"));
             Equal("#LOC_DepotLink_UI_RuntimeReadOnly", UiCodeMapping.RuntimeStatusTag(ResourceCacheAdapterState.NotPresent, "exchange-read-only"));
             Equal("#LOC_DepotLink_UI_RuntimeReadOnly", UiCodeMapping.RuntimeStatusTag(ResourceCacheAdapterState.NotPresent, "unsupported-exchange-state"));

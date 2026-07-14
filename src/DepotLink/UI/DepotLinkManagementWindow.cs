@@ -266,32 +266,40 @@ namespace DepotLink.UI
             GUILayout.Label(new GUIContent(string.Format(CultureInfo.InvariantCulture, "{0:N3} / {1:N3} ({2}%)",
                 resource.AccessibleAmount, resource.AccessibleCapacity, resource.AccessiblePercent)), DepotLinkStyles.Value,
                 GUILayout.Height(UiMetrics.Value(UiMetrics.RowHeight)));
-            UiIcon roleIcon = resource.Role == ResourceRole.Import ? UiIcon.Import : UiIcon.Export;
-            Rect iconRect = GUILayoutUtility.GetRect(UiMetrics.Value(UiMetrics.IconSize), UiMetrics.Value(UiMetrics.IconSize));
-            UiIconAtlas.Draw(roleIcon, CenterIcon(iconRect),
-                DepotLinkStyles.JobStatusColor(resource.JobState));
-            GUILayout.Label(new GUIContent(resource.Role == ResourceRole.Import ? L("#LOC_DepotLink_UI_FillTo") : L("#LOC_DepotLink_UI_DrainTo")),
-                DepotLinkStyles.Label, GUILayout.Height(UiMetrics.Value(UiMetrics.RowHeight)));
 
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(new GUIContent(Mathf.RoundToInt(previewTarget * 100f).ToString(CultureInfo.InvariantCulture) + "%"),
-                DepotLinkStyles.Value, GUILayout.Width(UiMetrics.Value(44f)));
-            float slider = GUILayout.HorizontalSlider(previewTarget * 100f, 0f, 100f,
+            float rowGap = UiMetrics.Value(UiMetrics.SectionGap);
+            float leadingWidth = UiMetrics.Value(UiMetrics.IconHitSize);
+            float labelWidth = UiMetrics.Value(64f);
+            float valueWidth = UiMetrics.Value(44f);
+            UiIcon roleIcon = resource.Role == ResourceRole.Import ? UiIcon.Import : UiIcon.Export;
+            Rect targetRow = GetContentRowRect();
+            ResourceSettingsRowGeometry targetGeometry = WindowInteraction.ComputeResourceSettingsRowGeometry(
+                targetRow, leadingWidth, labelWidth, valueWidth, rowGap);
+            UiIconAtlas.Draw(roleIcon, CenterIcon(targetGeometry.Leading),
+                DepotLinkStyles.JobStatusColor(resource.JobState));
+            GUI.Label(targetGeometry.Label,
+                new GUIContent(resource.Role == ResourceRole.Import ? L("#LOC_DepotLink_UI_FillTo") : L("#LOC_DepotLink_UI_DrainTo")),
+                DepotLinkStyles.Label);
+            GUI.Label(targetGeometry.Value,
+                new GUIContent(Mathf.RoundToInt(previewTarget * 100f).ToString(CultureInfo.InvariantCulture) + "%"),
+                DepotLinkStyles.Value);
+            float slider = GUI.HorizontalSlider(targetGeometry.Slider, previewTarget * 100f, 0f, 100f,
                 DepotLinkStyles.HorizontalSlider, DepotLinkStyles.HorizontalSliderThumb);
             slider = Mathf.Clamp(Mathf.Round(slider), 0f, 100f);
             if (Mathf.Abs(slider - previewTarget * 100f) > 0.001f) previewTarget = slider / 100f;
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
+
             string marginTooltip = L("#LOC_DepotLink_UI_MarginTooltip");
-            GUILayout.Label(new GUIContent(L("#LOC_DepotLink_UI_Margin"), marginTooltip), DepotLinkStyles.Label,
-                GUILayout.Width(UiMetrics.Value(64f)));
-            GUILayout.Label(new GUIContent(Mathf.RoundToInt(previewMargin * 100f).ToString(CultureInfo.InvariantCulture) + "%", marginTooltip),
-                DepotLinkStyles.Value, GUILayout.Width(UiMetrics.Value(44f)));
-            float marginSlider = GUILayout.HorizontalSlider(previewMargin * 100f, 0f, 100f,
+            Rect marginRow = GetContentRowRect();
+            ResourceSettingsRowGeometry marginGeometry = WindowInteraction.ComputeResourceSettingsRowGeometry(
+                marginRow, leadingWidth, labelWidth, valueWidth, rowGap);
+            GUI.Label(marginGeometry.Label, new GUIContent(L("#LOC_DepotLink_UI_Margin"), marginTooltip), DepotLinkStyles.Label);
+            GUI.Label(marginGeometry.Value,
+                new GUIContent(Mathf.RoundToInt(previewMargin * 100f).ToString(CultureInfo.InvariantCulture) + "%", marginTooltip),
+                DepotLinkStyles.Value);
+            float marginSlider = GUI.HorizontalSlider(marginGeometry.Slider, previewMargin * 100f, 0f, 100f,
                 DepotLinkStyles.HorizontalSlider, DepotLinkStyles.HorizontalSliderThumb);
             marginSlider = Mathf.Clamp(Mathf.Round(marginSlider), 0f, 100f);
             if (Mathf.Abs(marginSlider - previewMargin * 100f) > 0.001f) previewMargin = marginSlider / 100f;
-            GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(new GUIContent(L("#LOC_DepotLink_UI_Accept")), DepotLinkStyles.FlatButton, GUILayout.Width(UiMetrics.Value(100f))))
                 QueueSettingsTarget(terminal.Handle, resource.ResourceName, resource.Role.Value, previewTarget, previewMargin);
@@ -414,6 +422,11 @@ namespace DepotLink.UI
 
         private Rect GetGlobalRowRect()
         {
+            return GetContentRowRect();
+        }
+
+        private Rect GetContentRowRect()
+        {
             float width = UiMetrics.Value(UiMetrics.PanelWidth - UiMetrics.PanelPaddingX * 2f);
             return GUILayoutUtility.GetRect(width, UiMetrics.Value(UiMetrics.RowHeight),
                 GUILayout.Width(width), GUILayout.MaxWidth(width), GUILayout.Height(UiMetrics.Value(UiMetrics.RowHeight)));
@@ -469,8 +482,8 @@ namespace DepotLink.UI
                         + noResourcesHeight + (terminal == null ? 0f : terminal.Resources.Count * UiMetrics.RowHeight));
                 case ManagementPage.ResourceSettings:
                     float settingsFeedbackHeight = string.IsNullOrEmpty(feedback) ? 0f : UiMetrics.RowHeight;
-                    return UiMetrics.Value(UiMetrics.VesselHeaderHeight + UiMetrics.RowHeight * 6f
-                        + UiMetrics.IconSize + settingsFeedbackHeight);
+                    return UiMetrics.Value(UiMetrics.VesselHeaderHeight + UiMetrics.RowHeight * 5f
+                        + settingsFeedbackHeight);
                 default:
                     float rows = 0f;
                     for (int i = 0; i < model.Sois.Count; i++)

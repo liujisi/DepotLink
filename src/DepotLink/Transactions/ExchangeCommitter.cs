@@ -123,7 +123,7 @@ namespace DepotLink.Transactions
             IResourcePortCheckpoint importerCheckpoint = null;
             double exporterEc = units * exchange.Density * exchange.ExporterTerminal.ElectricChargePerTon;
             double importerEc = units * exchange.Density * exchange.ImporterTerminal.ElectricChargePerTon;
-            string failureReason = "checkpoint-capture-failed";
+            string failureReason = ExchangeStateCodes.CheckpointCaptureFailed;
 
             try
             {
@@ -132,13 +132,13 @@ namespace DepotLink.Transactions
                 if (exporterCheckpoint == null || importerCheckpoint == null)
                     throw new InvalidOperationException("Resource checkpoint was not provided.");
 
-                failureReason = "exporter-resource-removal-failed";
+                failureReason = ExchangeStateCodes.ExporterResourceRemovalFailed;
                 RequireClose(units, exporterPort.Remove(exchange.ResourceName, units), "Exporter resource removal did not match the planned amount.");
-                failureReason = "exporter-electric-charge-removal-failed";
+                failureReason = ExchangeStateCodes.ExporterElectricChargeRemovalFailed;
                 RequireClose(exporterEc, exporterPort.Remove("ElectricCharge", exporterEc), "Exporter ElectricCharge removal did not match the planned cost.");
-                failureReason = "importer-resource-addition-failed";
+                failureReason = ExchangeStateCodes.ImporterResourceAdditionFailed;
                 RequireClose(units, importerPort.Add(exchange.ResourceName, units), "Importer resource addition did not match the planned amount.");
-                failureReason = "importer-electric-charge-removal-failed";
+                failureReason = ExchangeStateCodes.ImporterElectricChargeRemovalFailed;
                 RequireClose(importerEc, importerPort.Remove("ElectricCharge", importerEc), "Importer ElectricCharge removal did not match the planned cost.");
                 return new SettledExchange(exchange, units, exporterEc, importerEc, "none", ExchangeCommitFailureKind.None);
             }

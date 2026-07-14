@@ -95,25 +95,25 @@ This file is the durable source of truth for follow-up work. Update it when an i
 
 ### DL-013 - Diagnose and fix reverse loaded/unloaded settlement failures
 
-- Status: Investigating
+- Status: Done; validated in game
 - Priority: P0
 - Evidence:
   - The 2026-07-13 sandbox save persists H2OX Production as `LqdHydrogen / Export / 0% / 5% margin` and Sera MK1 as `LqdHydrogen / Import / 100% / 5% margin`; role-switch defaults were therefore applied correctly.
   - `KSP.log` reports `MutationFailed` repeatedly after that reversal, with no successful reverse-direction exchange.
   - The previous transaction diagnostic collapsed exporter cargo, exporter EC, importer cargo, and importer EC mutations into one reason.
-- Current scope:
+- Resolution:
   - Preserve atomic rollback while publishing a stable failure reason for each mutation stage.
   - Show a vessel-wide red empty-battery indicator when active roles cannot start because that vessel has no usable ElectricCharge.
   - Keep `waiting` as the compact row status and put the exact EC/mutation explanation in tooltips and the bounded runtime log.
   - Cover the reverse unloaded-exporter/loaded-importer direction with a realistic 1000 EC/t cost and an importer limited to 50 EC.
-- Acceptance:
-  - A manual reverse-role test either transfers conservatively or identifies the exact endpoint and failed resource/EC stage.
-  - No failure path creates or loses cargo, and rollback failures still fail closed.
-  - Policy direction changes continue to reset to Import 100% or Export 0% with the default margin.
+  - Mutation verification compares the amount actually returned by the resource port with the requested transfer using a request-relative tolerance; it no longer rejects a valid small transfer merely because the vessel owns a very large pool.
+- Validation:
+  - The reverse loaded/unloaded sandbox transfer resumed and continued after deployment; role changes reset to Import 100% or Export 0% with the default margin.
+  - Focused commit tests retain conservative rollback and fail-closed coverage for every mutation stage.
 
 ### DL-014 - Integrate DepotLink transactions with Kerbalism resource scheduling
 
-- Status: Production implementation complete; in-game acceptance pending
+- Status: Implemented; positive in-game control validated
 - Priority: P1
 - Depends on: DL-011
 - Evidence:
@@ -154,6 +154,17 @@ This file is the durable source of truth for follow-up work. Update it when an i
   - A terminal part found on exactly one new vessel can be relocated without a fixed frame delay; missing or ambiguous parts remain safely pending/cancelled rather than guessed.
   - The chosen policy-merge behavior is visible and deterministic, and undocking restores each physical terminal's persisted policy without data corruption.
 
+### DL-016 - Consolidate status interpretation and settings geometry
+
+- Status: Done
+- Priority: P1
+- Scope: Remove duplicated exchange-state vocabulary across API validation, runtime snapshots, and UI presentation; make the resource settings rows consume one shared fixed-column geometry.
+- Acceptance:
+  - One public API helper owns every exchange-state code and the semantic categories consumed by runtime and UI layers.
+  - Snapshot validation remains exact while presentation category checks remain case-insensitive.
+  - Target and margin rows share the same leading, label, value, and slider columns at every supported UI scale.
+  - Focused contract/UI tests plus Debug and Release verification pass.
+
 ### DL-005 - Balance the production terminal
 
 - Status: Verified in game
@@ -186,7 +197,7 @@ This file is the durable source of truth for follow-up work. Update it when an i
 - Status: Done
 - Priority: P2
 - Scope: Filter terminal resource snapshots marked `Eligible == false` from the management list and policy actions. The runtime continues to reject/ignore them; no policy or save data is deleted.
-- Validation: Automated UI coverage passed in Debug and Release verification; in-game manual validation is pending.
+- Validation: Automated UI coverage passed in Debug and Release verification; in-game validation confirmed hidden controller resources no longer create resource rows or warning triangles.
 - Acceptance:
   - Runtime-ineligible resources do not appear, accept roles, contribute warning aggregation, or generate warning triangles.
   - Eligible user-facing resources remain visible, including inactive rows that can accept a role.
@@ -194,10 +205,11 @@ This file is the durable source of truth for follow-up work. Update it when an i
 
 ### DL-011 - Split Kerbalism support into a companion mod
 
-- Status: Feasibility-probe scaffold in progress; production backend not started
+- Status: Done
 - Priority: P1
 - Scope: Move all Kerbalism-specific transaction and resource-cache integration out of the core DepotLink assembly and package it as a separate companion mod that depends on both DepotLink and Kerbalism.
 - Design reference: `docs/execution/12-kerbalism-companion-handoff.md`.
+- Validation: `DepotLinkKerbalism` builds and packages independently, registers against the supported Kerbalism build, and passed the loaded-vessel rate probe from one-times through 85,214-times warp without draining the battery or triggering coherency/warp refusal.
 - Acceptance:
   - Core DepotLink exposes generic transaction-reservation and cache-invalidation boundaries and contains no Kerbalism reflection or type binding.
   - The companion package declares both DepotLink and Kerbalism as dependencies and supplies the loaded/unloaded Kerbalism transaction adapter, with cache invalidation retained only as an explicit recovery/fallback operation.
@@ -207,12 +219,9 @@ This file is the durable source of truth for follow-up work. Update it when an i
 
 ## Prioritized remaining backlog
 
-1. **DL-013 - reverse settlement failure:** complete the live diagnostic loop and remove the remaining P0 uncertainty.
-2. **DL-011 - Kerbalism companion split:** prove the isolated package/patch boundary against the exact installed DLL.
-3. **DL-014 - Kerbalism transaction scheduling:** prove EC recipe fulfillment/reactor response, then integrate payload commit and refunds across loaded/unloaded endpoints.
-4. **DL-015 - docking/construction reconciliation:** make multi-tick transactions topology-safe and choose the stacked-policy merge rule.
-5. **DL-006 - final part art:** choose or create the production asset after mass/cost/throughput settle.
-6. **DL-007 - release candidate:** package and perform the final compatibility/save/runtime pass after the above decisions.
+1. **DL-015 - docking/construction reconciliation:** choose the stacked-policy merge rule, then complete docking, undocking, and construction acceptance tests.
+2. **DL-006 - final part art:** choose or create the production asset now that mass, cost, and linear throughput scaling are settled.
+3. **DL-007 - release candidate:** decide license/release metadata, run the negative Kerbalism control and full manual regression matrix, then package the first public candidate.
 
 ## Superseded issues and behavior
 

@@ -1,4 +1,5 @@
 using System;
+using DepotLink.Api;
 using DepotLink.Domain;
 using DepotLink.Resources;
 
@@ -82,14 +83,14 @@ namespace DepotLink.Transactions
             if (requestedUnits <= 0.0) active = false;
 
             string stateCode = requestedUnits > 0.0
-                ? policy.Role == ResourceRole.Import ? "requesting" : "offering"
-                : "fulfilled";
+                ? policy.Role == ResourceRole.Import ? ExchangeStateCodes.Requesting : ExchangeStateCodes.Offering
+                : ExchangeStateCodes.Fulfilled;
             return new ResourcePolicyEvaluation(true, null, policy.Role, requestedUnits, targetAmount, stateCode, active);
         }
 
         private static ResourcePolicyEvaluation Invalid(string code)
         {
-            return new ResourcePolicyEvaluation(false, code, ResourceRole.Import, 0.0, 0.0, "blocked", false);
+            return new ResourcePolicyEvaluation(false, code, ResourceRole.Import, 0.0, 0.0, ExchangeStateCodes.Blocked, false);
         }
 
         private static bool IsFinite(double value)

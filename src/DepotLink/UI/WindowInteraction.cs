@@ -57,6 +57,22 @@ namespace DepotLink.UI
         internal Rect Settings { get; }
     }
 
+    internal struct ResourceSettingsRowGeometry
+    {
+        internal ResourceSettingsRowGeometry(Rect leading, Rect label, Rect value, Rect slider)
+        {
+            Leading = leading;
+            Label = label;
+            Value = value;
+            Slider = slider;
+        }
+
+        internal Rect Leading { get; }
+        internal Rect Label { get; }
+        internal Rect Value { get; }
+        internal Rect Slider { get; }
+    }
+
     public static class WindowInteraction
     {
         public const float PanelWidth = 380f;
@@ -362,6 +378,25 @@ namespace DepotLink.UI
         {
             // Settings visibility affects only drawing; its hit slot is always reserved.
             return ComputeResourceRowGeometry(row, slotSize, percentWidth, statusWidth, gap);
+        }
+
+        internal static ResourceSettingsRowGeometry ComputeResourceSettingsRowGeometry(
+            Rect row,
+            float leadingWidth,
+            float labelWidth,
+            float valueWidth,
+            float gap)
+        {
+            float safeLeading = Mathf.Max(0f, leadingWidth);
+            float safeLabel = Mathf.Max(0f, labelWidth);
+            float safeValue = Mathf.Max(0f, valueWidth);
+            float safeGap = Mathf.Max(0f, gap);
+            Rect leading = new Rect(row.xMin, row.y, safeLeading, row.height);
+            Rect label = new Rect(leading.xMax + safeGap, row.y, safeLabel, row.height);
+            Rect value = new Rect(label.xMax + safeGap, row.y, safeValue, row.height);
+            float sliderX = value.xMax + safeGap;
+            Rect slider = new Rect(sliderX, row.y, Mathf.Max(0f, row.xMax - sliderX), row.height);
+            return new ResourceSettingsRowGeometry(leading, label, value, slider);
         }
 
         public static bool ConsumeRightClick(Event currentEvent, bool controlOwnsEvent)

@@ -4,7 +4,7 @@ DepotLink is a KSP 1 prototype that automates established surface-to-orbit logis
 
 ## Status
 
-The approved direct matched exchange and fixed progressive-disclosure UI are implemented. The optional production Kerbalism companion now schedules transport ElectricCharge through Kerbalism before DepotLink commits payload; offline verification is complete and in-game acceptance is pending. The durable backlog and validation ledger are maintained in [`docs/issues.md`](docs/issues.md).
+The approved direct matched exchange and fixed progressive-disclosure UI are implemented. The optional Kerbalism companion schedules transport ElectricCharge through Kerbalism before DepotLink commits payload; its positive loaded-vessel rate probe and the core mod's linear multi-terminal scaling have been validated in game. Docking policy reconciliation, final art, and the public release regression pass remain in the durable backlog in [`docs/issues.md`](docs/issues.md).
 
 - Issue tracker and validation ledger: [`docs/issues.md`](docs/issues.md)
 - Approved design: [`docs/architecture/approved-design.md`](docs/architecture/approved-design.md)

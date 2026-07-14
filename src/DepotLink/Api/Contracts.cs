@@ -207,7 +207,7 @@ namespace DepotLink.Api
                 0.0,
                 0.0,
                 0.0,
-                "inactive")
+                ExchangeStateCodes.Inactive)
         {
         }
 
@@ -574,26 +574,8 @@ namespace DepotLink.Api
         public static void ExchangeStateCode(string value, string parameterName)
         {
             Identifier(value, parameterName);
-            switch (value)
-            {
-                case "inactive":
-                case "fulfilled":
-                case "offering":
-                case "requesting":
-                case "unfulfilled-offer":
-                case "unfulfilled-request":
-                case "insufficient-electric-charge":
-                case "checkpoint-capture-failed":
-                case "exporter-resource-removal-failed":
-                case "exporter-electric-charge-removal-failed":
-                case "importer-resource-addition-failed":
-                case "importer-electric-charge-removal-failed":
-                case "blocked":
-                case "ineligible-resource":
-                    return;
-                default:
-                    throw new ArgumentException("Unknown exchange state code.", parameterName);
-            }
+            if (!ExchangeStateCodes.IsDefined(value))
+                throw new ArgumentException("Unknown exchange state code.", parameterName);
         }
 
         public static void Members<T>(IReadOnlyList<T> values, string parameterName) where T : class

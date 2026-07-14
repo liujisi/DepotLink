@@ -139,7 +139,7 @@ namespace DepotLink.Transactions
                     settled.Add(new SettledExchange(current, 0.0,
                         authorization.ExporterFulfilledElectricCharge,
                         authorization.ImporterFulfilledElectricCharge,
-                        "insufficient-electric-charge",
+                        ExchangeStateCodes.InsufficientElectricCharge,
                         ExchangeCommitFailureKind.None));
                     continue;
                 }
@@ -322,7 +322,7 @@ namespace DepotLink.Transactions
         {
             IResourcePortCheckpoint exporterCheckpoint = null;
             IResourcePortCheckpoint importerCheckpoint = null;
-            string failureReason = "checkpoint-capture-failed";
+            string failureReason = ExchangeStateCodes.CheckpointCaptureFailed;
             try
             {
                 // The checkpoint intentionally contains only the payload. EC
@@ -330,9 +330,9 @@ namespace DepotLink.Transactions
                 exporterCheckpoint = exchange.ExporterTerminal.ResourcePort.Capture(new[] { exchange.ResourceName });
                 importerCheckpoint = exchange.ImporterTerminal.ResourcePort.Capture(new[] { exchange.ResourceName });
                 if (exporterCheckpoint == null || importerCheckpoint == null) throw new InvalidOperationException("Payload checkpoint missing.");
-                failureReason = "exporter-resource-removal-failed";
+                failureReason = ExchangeStateCodes.ExporterResourceRemovalFailed;
                 RequireClose(units, exchange.ExporterTerminal.ResourcePort.Remove(exchange.ResourceName, units));
-                failureReason = "importer-resource-addition-failed";
+                failureReason = ExchangeStateCodes.ImporterResourceAdditionFailed;
                 RequireClose(units, exchange.ImporterTerminal.ResourcePort.Add(exchange.ResourceName, units));
                 return new SettledExchange(exchange, units, exporterEc, importerEc, "none", ExchangeCommitFailureKind.None);
             }

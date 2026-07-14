@@ -17,7 +17,7 @@ namespace DepotLink.UI
             if (Is(code, "ok")) return "#LOC_DepotLink_UI_StatusOk";
             if (Is(code, "active") || Is(code, "transferring")) return "#LOC_DepotLink_UI_StatusActive";
             if (Is(code, "shortage")) return "#LOC_DepotLink_UI_StatusShortage";
-            if (Is(code, "blocked")) return "#LOC_DepotLink_UI_StatusBlocked";
+            if (Is(code, ExchangeStateCodes.Blocked)) return "#LOC_DepotLink_UI_StatusBlocked";
             if (Is(code, "stale")) return "#LOC_DepotLink_UI_StatusStale";
             if (Is(code, "disabled")) return "#LOC_DepotLink_Core_Disabled";
             if (Is(code, TransactionCode.Eligibility(EligibilityCode.Eligible))) return "#LOC_DepotLink_UI_StatusOk";
@@ -51,20 +51,20 @@ namespace DepotLink.UI
 
         public static string ExchangeStateTag(string code)
         {
-            if (Is(code, "inactive")) return "#LOC_DepotLink_UI_ExchangeInactive";
-            if (Is(code, "fulfilled")) return "#LOC_DepotLink_UI_ExchangeFulfilled";
-            if (Is(code, "offering")) return "#LOC_DepotLink_UI_ExchangeOffering";
-            if (Is(code, "requesting")) return "#LOC_DepotLink_UI_ExchangeRequesting";
-            if (Is(code, "unfulfilled-offer")) return "#LOC_DepotLink_UI_ExchangeUnfulfilledOffer";
-            if (Is(code, "unfulfilled-request")) return "#LOC_DepotLink_UI_ExchangeUnfulfilledRequest";
-            if (Is(code, "insufficient-electric-charge")) return "#LOC_DepotLink_UI_ExchangeInsufficientElectricCharge";
-            if (Is(code, "checkpoint-capture-failed")) return "#LOC_DepotLink_UI_ExchangeCheckpointFailed";
-            if (Is(code, "exporter-resource-removal-failed")) return "#LOC_DepotLink_UI_ExchangeExporterResourceChanged";
-            if (Is(code, "exporter-electric-charge-removal-failed")) return "#LOC_DepotLink_UI_ExchangeExporterElectricChargeChanged";
-            if (Is(code, "importer-resource-addition-failed")) return "#LOC_DepotLink_UI_ExchangeImporterStorageChanged";
-            if (Is(code, "importer-electric-charge-removal-failed")) return "#LOC_DepotLink_UI_ExchangeImporterElectricChargeChanged";
-            if (Is(code, "blocked")) return "#LOC_DepotLink_UI_ExchangeBlocked";
-            if (Is(code, "ineligible-resource")) return "#LOC_DepotLink_UI_ExchangeIneligible";
+            if (Is(code, ExchangeStateCodes.Inactive)) return "#LOC_DepotLink_UI_ExchangeInactive";
+            if (Is(code, ExchangeStateCodes.Fulfilled)) return "#LOC_DepotLink_UI_ExchangeFulfilled";
+            if (Is(code, ExchangeStateCodes.Offering)) return "#LOC_DepotLink_UI_ExchangeOffering";
+            if (Is(code, ExchangeStateCodes.Requesting)) return "#LOC_DepotLink_UI_ExchangeRequesting";
+            if (Is(code, ExchangeStateCodes.UnfulfilledOffer)) return "#LOC_DepotLink_UI_ExchangeUnfulfilledOffer";
+            if (Is(code, ExchangeStateCodes.UnfulfilledRequest)) return "#LOC_DepotLink_UI_ExchangeUnfulfilledRequest";
+            if (Is(code, ExchangeStateCodes.InsufficientElectricCharge)) return "#LOC_DepotLink_UI_ExchangeInsufficientElectricCharge";
+            if (Is(code, ExchangeStateCodes.CheckpointCaptureFailed)) return "#LOC_DepotLink_UI_ExchangeCheckpointFailed";
+            if (Is(code, ExchangeStateCodes.ExporterResourceRemovalFailed)) return "#LOC_DepotLink_UI_ExchangeExporterResourceChanged";
+            if (Is(code, ExchangeStateCodes.ExporterElectricChargeRemovalFailed)) return "#LOC_DepotLink_UI_ExchangeExporterElectricChargeChanged";
+            if (Is(code, ExchangeStateCodes.ImporterResourceAdditionFailed)) return "#LOC_DepotLink_UI_ExchangeImporterStorageChanged";
+            if (Is(code, ExchangeStateCodes.ImporterElectricChargeRemovalFailed)) return "#LOC_DepotLink_UI_ExchangeImporterElectricChargeChanged";
+            if (Is(code, ExchangeStateCodes.Blocked)) return "#LOC_DepotLink_UI_ExchangeBlocked";
+            if (Is(code, ExchangeStateCodes.IneligibleResource)) return "#LOC_DepotLink_UI_ExchangeIneligible";
             return "#LOC_DepotLink_UI_ExchangeUnknown";
         }
 

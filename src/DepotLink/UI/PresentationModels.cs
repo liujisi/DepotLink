@@ -146,15 +146,14 @@ namespace DepotLink.UI
 
         public bool HasRole => Role.HasValue;
         public bool IsActionable => Eligible
-            && !string.Equals(ExchangeStateCode, "ineligible-resource", StringComparison.OrdinalIgnoreCase);
-        public bool IsWarning => string.Equals(ExchangeStateCode, "blocked", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(ExchangeStateCode, "ineligible-resource", StringComparison.OrdinalIgnoreCase);
-        public bool IsFulfilled => string.Equals(ExchangeStateCode, "fulfilled", StringComparison.OrdinalIgnoreCase);
+            && !ExchangeStateCodes.IsIneligibleResource(ExchangeStateCode);
+        public bool IsWarning => ExchangeStateCodes.IsBlocked(ExchangeStateCode)
+            || ExchangeStateCodes.IsIneligibleResource(ExchangeStateCode);
+        public bool IsFulfilled => ExchangeStateCodes.IsFulfilled(ExchangeStateCode);
         public bool IsOffering => Role == ResourceRole.Export;
         public bool IsRequesting => Role == ResourceRole.Import;
         public bool HasMarketInterest => !string.IsNullOrEmpty(MarketInterestTooltip);
-        public bool IsElectricChargeLimited => string.Equals(
-            ExchangeStateCode, "insufficient-electric-charge", StringComparison.OrdinalIgnoreCase);
+        public bool IsElectricChargeLimited => ExchangeStateCodes.IsElectricChargeLimited(ExchangeStateCode);
         public bool IsActiveExchange => JobState == ResourceJobState.Running;
         public string JobSummaryText => string.IsNullOrEmpty(EtaText) ? JobStatusText : JobStatusText + " " + EtaText;
 
@@ -223,9 +222,9 @@ namespace DepotLink.UI
             double observedTransferRate)
         {
             if (!snapshot.Role.HasValue) return ResourceJobState.None;
-            if (presentationBlocked || string.Equals(snapshot.ExchangeStateCode, "blocked", StringComparison.OrdinalIgnoreCase))
+            if (presentationBlocked || ExchangeStateCodes.IsBlocked(snapshot.ExchangeStateCode))
                 return ResourceJobState.Blocked;
-            if (string.Equals(snapshot.ExchangeStateCode, "fulfilled", StringComparison.OrdinalIgnoreCase))
+            if (ExchangeStateCodes.IsFulfilled(snapshot.ExchangeStateCode))
                 return ResourceJobState.Standby;
 
             double gap = snapshot.Role.Value == ResourceRole.Export ? snapshot.OfferedUnits : snapshot.RequestedUnits;
@@ -347,7 +346,7 @@ namespace DepotLink.UI
             {
                 TerminalResourceSnapshot resource = snapshot.Resources[i];
                 if (!resource.Eligible
-                    || string.Equals(resource.ExchangeStateCode, "ineligible-resource", StringComparison.OrdinalIgnoreCase)) continue;
+                    || ExchangeStateCodes.IsIneligibleResource(resource.ExchangeStateCode)) continue;
                 double? netRate = null;
                 if (netRates != null) netRates.TryGetValue(resource.ResourceName, out netRate);
                 string interestTooltip = null;
